@@ -6,73 +6,233 @@ interface Props {
 }
 const { lang = 'ja' } = Astro.props;
 const enabled = FLAGS.CONSENT_BANNER_ENABLED;
+
+const copy =
+  lang === 'ja'
+    ? {
+        title: 'プライバシーポリシーへの同意',
+        body: '当サイトをご利用の前に、プライバシーポリシーへの同意が必要です。同意いただくと、同意の記録をCookie（有効期限1年）およびブラウザ内の保存領域に残します。サイトの表示に必要な技術的Cookie、アクセス状況の把握、および当サイトが行うインターネット広告（Google広告など、当サイトが広告主として出稿する広告）に関連する測定が含まれる場合があります。当サイトは第三者のディスプレイ広告枠（AdSense等）の掲載は行っていません。',
+        check: 'プライバシーポリシーの内容を確認し、同意します。',
+        accept: '同意して続ける',
+        policy: 'プライバシーポリシーを読む',
+        required: '同意するには、上のチェックボックスにチェックを入れてください。',
+      }
+    : {
+        title: 'Privacy policy consent',
+        body: 'Before using this site, please accept our privacy policy. We store your acceptance in a cookie (1 year) and local browser storage. This may cover essential technical cookies, basic usage measurement, and measurement related to paid ads we run as an advertiser (e.g. Google Ads). We do not serve third-party display inventory such as AdSense on this site.',
+        check: 'I have read and agree to the privacy policy.',
+        accept: 'Accept and continue',
+        policy: 'Read the privacy policy',
+        required: 'Please check the box above to continue.',
+      };
 ---
 
 {
   enabled && (
-    <div class="consent" role="dialog" aria-labelledby="consent-title" data-consent>
-      <div class="consent-inner">
-        <p id="consent-title">
-          {lang === 'ja'
-            ? '当サイトではアクセス解析のためCookie等を使用する場合があります。詳細はプライバシーポリシーをご覧ください。'
-            : 'This site may use cookies for analytics. See our privacy policy for details.'}
-        </p>
+    <div
+      id="gfa-consent-root"
+      class="consent-root"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="consent-title"
+      aria-describedby="consent-desc"
+      data-consent
+    >
+      <div class="consent-backdrop" aria-hidden="true" />
+      <div class="consent-panel">
+        <h2 id="consent-title">{copy.title}</h2>
+        <p id="consent-desc">{copy.body}</p>
+        <label class="consent-check">
+          <input type="checkbox" id="gfa-consent-check" />
+          <span>
+            {copy.check}
+            （
+            <a href="/privacy/" target="_blank" rel="noopener noreferrer">{copy.policy}</a>
+            ）
+          </span>
+        </label>
+        <p class="consent-hint" id="gfa-consent-hint" hidden>{copy.required}</p>
         <div class="consent-actions">
-          <button type="button" data-consent-accept class="btn btn-primary">
-            {lang === 'ja' ? '同意する' : 'Accept'}
+          <button type="button" id="gfa-consent-accept" class="btn btn-primary" disabled>
+            {copy.accept}
           </button>
-          <a href="/privacy/" class="btn btn-ghost">{lang === 'ja' ? '詳細' : 'Details'}</a>
+          <a class="btn btn-ghost" href="/privacy/" target="_blank" rel="noopener noreferrer">
+            {copy.policy}
+          </a>
         </div>
       </div>
     </div>
   )
 }
 
+{enabled && (
+  <script is:inline>
+    (function () {
+      var COOKIE = 'gfa_policy_consent';
+      var KEY = 'gfa-policy-consent';
+      function hasConsent() {
+        try {
+          if (localStorage.getItem(KEY) === '1') return true;
+        } catch (e) {}
+        return document.cookie.split(';').some(function (c) {
+          return c.trim().indexOf(COOKIE + '=1') === 0;
+        });
+      }
+      function setConsent() {
+        var maxAge = 60 * 60 * 24 * 365;
+        document.cookie =
+          COOKIE + '=1; Max-Age=' + maxAge + '; Path=/; SameSite=Lax';
+        try {
+          localStorage.setItem(KEY, '1');
+          localStorage.setItem(KEY + '-at', new Date().toISOString());
+        } catch (e) {}
+      }
+      function hide() {
+        var root = document.getElementById('gfa-consent-root');
+        if (root) root.hidden = true;
+        document.documentElement.classList.remove('gfa-consent-pending');
+      }
+      function show() {
+        var root = document.getElementById('gfa-consent-root');
+        if (root) root.hidden = false;
+        document.documentElement.classList.add('gfa-consent-pending');
+      }
+      if (hasConsent()) {
+        hide();
+        return;
+      }
+      show();
+      var box = document.getElementById('gfa-consent-check');
+      var btn = document.getElementById('gfa-consent-accept');
+      var hint = document.getElementById('gfa-consent-hint');
+      if (!box || !btn) return;
+      box.addEventListener('change', function () {
+        btn.disabled = !box.checked;
+        if (hint) hint.hidden = true;
+      });
+      btn.addEventListener('click', function () {
+        if (!box.checked) {
+          if (hint) hint.hidden = false;
+          return;
+        }
+        setConsent();
+        hide();
+        if (typeof window.gfaTrack === 'function') {
+          window.gfaTrack('policy_consent_accept', { source: 'banner' });
+        }
+      });
+    })();
+  </script>
+)}
+
+<style is:global>
+  html.gfa-consent-pending {
+    overflow: hidden;
+  }
+
+  html.gfa-consent-pending body > *:not(#gfa-consent-root):not(script) {
+    /* keep layout; interaction blocked by backdrop */
+  }
+</style>
+
 <style>
-  .consent {
-    /* Fixed height reserved to avoid CLS when enabled */
-    min-height: 120px;
-    position: sticky;
-    bottom: 0;
-    background: var(--color-ink);
-    color: #fff;
-    padding: 1rem;
-    z-index: 60;
-  }
-
-  .consent-inner {
-    max-width: 72rem;
-    margin: 0 auto;
+  .consent-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 1rem;
   }
 
-  .consent p {
-    margin: 0;
-    max-width: 40em;
-    color: #fff;
+  .consent-root[hidden] {
+    display: none !important;
+  }
+
+  .consent-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(26, 26, 26, 0.72);
+  }
+
+  .consent-panel {
+    position: relative;
+    z-index: 1;
+    width: min(40rem, 100%);
+    background: #fff;
+    border: 2px solid var(--color-ink);
+    padding: 1.5rem 1.25rem;
+    max-height: min(90vh, 40rem);
+    overflow-y: auto;
+  }
+
+  @media (min-width: 720px) {
+    .consent-root {
+      align-items: center;
+    }
+    .consent-panel {
+      padding: 2rem;
+    }
+  }
+
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    border: none;
+    padding: 0;
+  }
+
+  #consent-desc {
+    margin: 0 0 1.25rem;
+    max-width: none;
+    color: var(--color-ink-soft);
+  }
+
+  .consent-check {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    margin-bottom: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .consent-check input {
+    width: 1.35rem;
+    height: 1.35rem;
+    min-width: 1.35rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-accent);
+  }
+
+  .consent-hint {
+    color: var(--color-pr);
+    font-weight: 700;
+    margin: 0 0 1rem;
   }
 
   .consent-actions {
     display: flex;
+    flex-direction: column;
     gap: 0.75rem;
-    flex-wrap: wrap;
+    align-items: stretch;
   }
 
-  .consent .btn-ghost {
-    color: #fff;
-    border-color: #fff;
+  @media (min-width: 520px) {
+    .consent-actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+
+  .consent-actions .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .consent-actions .btn-ghost {
+    text-decoration: none;
   }
 </style>
-
-<script>
-  document.querySelector('[data-consent-accept]')?.addEventListener('click', () => {
-    try {
-      localStorage.setItem('gfa-consent', '1');
-    } catch {}
-    document.querySelector('[data-consent]')?.remove();
-  });
-</script>

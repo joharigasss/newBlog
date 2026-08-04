@@ -125,6 +125,16 @@ const jsonLdBlocks = jsonLd
           var s = localStorage.getItem('gfa-fs-scale');
           if (s) document.documentElement.style.setProperty('--fs-scale', s);
         } catch (e) {}
+        try {
+          var consented =
+            localStorage.getItem('gfa-policy-consent') === '1' ||
+            document.cookie.split(';').some(function (c) {
+              return c.trim().indexOf('gfa_policy_consent=1') === 0;
+            });
+          if (!consented) document.documentElement.classList.add('gfa-consent-pending');
+        } catch (e) {
+          document.documentElement.classList.add('gfa-consent-pending');
+        }
       })();
     </script>
   </head>

@@ -10,12 +10,13 @@ export const SITE = {
   locale: 'ja_JP',
   defaultLang: 'ja' as const,
   twitter: '',
+  contactEmail: 'Joharigasss@gmail.com',
 } as const;
 
-/** Feature flags — keep false until traffic/consent justify enabling. */
+/** Feature flags */
 export const FLAGS = {
-  AD_SLOTS_ENABLED: false,
-  CONSENT_BANNER_ENABLED: false,
+  /** Policy acceptance banner (cookie). */
+  CONSENT_BANNER_ENABLED: true,
   ANALYTICS_ENABLED: false,
 } as const;
 

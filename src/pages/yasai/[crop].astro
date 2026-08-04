@@ -3,7 +3,6 @@ import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import ClimateCalendar from '../../components/ClimateCalendar.astro';
 import CropSummary from '../../components/CropSummary.astro';
-import AdSlot from '../../components/AdSlot.astro';
 import { howToJsonLd } from '../../lib/jsonld';
 import { HOWTO_LABELS, TROUBLE_LABELS } from '../../lib/labels';
 
@@ -51,15 +50,12 @@ const howtoSteps = [
 >
   <ClimateCalendar sow={d.sow} plant={d.plant} harvest={d.harvest} />
   <CropSummary difficulty={d.difficulty} spaceNeeded={d.spaceNeeded} planterOk={d.planterOk} />
-  <AdSlot position="intro" />
   <Content />
-  <AdSlot position="mid" />
 
   {
     d.faq.length > 0 && (
       <section class="faq" aria-labelledby="faq-heading">
         <h2 id="faq-heading">よくある質問</h2>
-        <AdSlot position="faq" />
         {d.faq.map((f) => (
           <div class="faq-item">
             <h3>{f.question}</h3>

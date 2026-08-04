@@ -45,17 +45,11 @@ npm run preview
 
 ## 広告枠の有効化
 
-`src/lib/site.ts` のフラグ:
+当サイトは **Google AdSense（ページ上の広告枠）を使いません。** 集客用に Google 広告へ出稿する場合は、Google 広告側のタグを別途埋め込みます。
 
-```ts
-export const FLAGS = {
-  AD_SLOTS_ENABLED: true,      // 記事内の固定高広告枠
-  CONSENT_BANNER_ENABLED: true,
-  ANALYTICS_ENABLED: true,
-};
-```
+`ads.txt` は「サイトに誰の広告を載せてよいか」を示すファイルで、**AdSense 等で枠を売る側**向けです。広告を買うだけの運用では不要です。
 
-広告枠は `min-height` 固定のため、有効化してもレイアウトシフトが出ない設計です。配信タグは各 `AdSlot` プレースホルダへ後付けしてください。
+ポリシー同意バナーは `FLAGS.CONSENT_BANNER_ENABLED`（現在 `true`）で制御します。
 
 ## デプロイ
 

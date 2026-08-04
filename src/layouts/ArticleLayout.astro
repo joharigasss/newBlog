@@ -2,7 +2,6 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Byline from '../components/Byline.astro';
-import AdSlot from '../components/AdSlot.astro';
 import { absoluteUrl, AUTHOR, SITE } from '../lib/site';
 import {
   articleJsonLd,
@@ -89,11 +88,9 @@ const jsonLd = [
       <h1>{title}</h1>
       <Byline datePublished={datePublished} dateModified={dateModified} lang={lang} />
       {legalNote && <aside class="legal-note" role="note" set:html={legalNote} />}
-      <AdSlot position="intro" />
       <div class="prose prose-measure">
         <slot />
       </div>
-      <AdSlot position="end" />
     </div>
   </article>
 </BaseLayout>
