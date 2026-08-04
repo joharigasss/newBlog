@@ -1,0 +1,29 @@
+{
+  "name": "gardening-for-all",
+  "type": "module",
+  "version": "1.0.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "prebuild": "node scripts/strip-exif.mjs && node scripts/generate-og.mjs",
+    "dev": "astro dev",
+    "build": "npm run prebuild && astro build && node scripts/generate-sitemaps.mjs",
+    "preview": "astro preview",
+    "astro": "astro",
+    "strip-exif": "node scripts/strip-exif.mjs",
+    "check-health": "node scripts/check-health-claims.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^7.0.5",
+    "@astrojs/rss": "^4.0.19",
+    "@astrojs/sitemap": "^3.7.1",
+    "astro": "^7.1.6",
+    "exifr": "^7.1.3",
+    "sharp": "^0.34.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.1",
+    "tailwindcss": "^4.2.1"
+  }
+}
