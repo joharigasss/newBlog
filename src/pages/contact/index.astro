@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl, SITE } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+
+const title = 'お問い合わせ';
+const description = `${SITE.name}へのご意見・ご質問はこちらのフォーム案内からどうぞ。`;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/contact/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: 'お問い合わせ', url: absoluteUrl('/contact/') },
+    ]),
+  ]}
+>
+  <article class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: 'お問い合わせ' }]} />
+    <h1>お問い合わせ</h1>
+    <p>
+      記事の訂正依頼、取材、連携のご相談は、以下のメール宛にお送りください。内容の確認のため、返信まで数日いただく場合があります。
+    </p>
+    <p>
+      <strong>メール：</strong>
+      <a href="mailto:contact@gardeningforall.netlify.app">contact@gardeningforall.netlify.app</a>
+    </p>
+    <h2>メールに書いていただけると助かること</h2>
+    <ul>
+      <li>対象ページのURL</li>
+      <li>ご質問または修正点</li>
+      <li>栽培地域（都道府県と、ご自身で把握している気候区分があれば）</li>
+    </ul>
+    <p>個人の栽培診断や、病害の断定診断には対応できません。農薬の使用方法は製品ラベルと公的データベースをご確認ください。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+</style>

@@ -1,0 +1,62 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('log');
+  return entries.map((entry) => {
+    const d = entry.data.datePublished;
+    const yyyy = String(d.getFullYear());
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    // id may be "2025/05/tomato-first-fruit" or just slug
+    const parts = entry.id.split('/');
+    const slug = parts[parts.length - 1];
+    return {
+      params: { yyyy, mm, slug },
+      props: { entry },
+    };
+  });
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const yyyy = String(d.datePublished.getFullYear());
+const mm = String(d.datePublished.getMonth() + 1).padStart(2, '0');
+const slug = entry.id.split('/').pop();
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/log/${yyyy}/${mm}/${slug}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified || d.datePublished}
+  ogImage={d.heroImage}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '栽培記録', href: '/log/' },
+    { label: d.title },
+  ]}
+>
+  {
+    d.placeholder && (
+      <aside class="legal-note" role="note">
+        <p>
+          <strong>【オーナー記入待ち】</strong>
+          この記録はテンプレートです。OWNER_NOTESが提供され次第、観察内容と写真を差し替えます。捏造した観察は掲載しません。
+        </p>
+      </aside>
+    )
+  }
+  <p>
+    <strong>作物：</strong>
+    <a href={`/yasai/${d.crop}/`}>{d.crop}</a>
+    ／ <strong>天候：</strong>
+    {d.weather}
+  </p>
+  <Content />
+  <p>
+    <a href={`/yasai/${d.crop}/`}>← {d.crop}の育て方ガイドへ</a>
+  </p>
+</ArticleLayout>

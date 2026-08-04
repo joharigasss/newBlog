@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl, SITE, AUTHOR } from '../../lib/site';
+import { breadcrumbJsonLd, organizationJsonLd } from '../../lib/jsonld';
+
+const crops = (await getCollection('yasai')).sort((a, b) =>
+  a.data.cropName.localeCompare(b.data.cropName, 'ja'),
+);
+
+const title = '野菜図鑑｜家庭菜園で育てる野菜の育て方';
+const description =
+  'トマト・ナス・ダイコンなど家庭菜園向き野菜の育て方を、寒冷地・中間地・暖地別に解説する野菜図鑑です。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/yasai/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: '野菜図鑑', url: absoluteUrl('/yasai/') },
+    ]),
+    organizationJsonLd(SITE.url, SITE.name),
+  ]}
+>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: '野菜図鑑' }]} />
+    <h1>野菜図鑑</h1>
+    <p>
+      当菜園（{AUTHOR.region}・{AUTHOR.climateZone}）で実際に育てている野菜を中心に、種まきから収穫までを気候区分別にまとめています。各ガイドはプランター栽培の可否と難易度も明示しています。
+    </p>
+    <ul class="crop-list">
+      {
+        crops.map((c) => (
+          <li>
+            <a href={`/yasai/${c.id}/`}>
+              <span class="name">{c.data.cropName}</span>
+              <span class="meta">
+                難易度：{c.data.difficulty} ／ {c.data.planterOk ? 'プランター可' : '露地向き'}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .crop-list {
+    list-style: none;
+    padding: 0;
+    margin: 2rem 0 0;
+    max-width: none;
+  }
+  .crop-list li {
+    margin: 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .crop-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 48px;
+    padding: 1rem 0.25rem;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .meta {
+    font-weight: 400;
+    font-size: 0.95rem;
+    color: var(--color-muted);
+  }
+</style>

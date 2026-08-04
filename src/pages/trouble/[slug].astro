@@ -1,0 +1,42 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('trouble');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const legal =
+  '農薬を使用する際は、必ず製品ラベルの適用作物・使用方法をご確認ください。適用作物以外への使用は違法です。最新の登録情報は農林水産省の登録農薬情報をご確認ください。';
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/trouble/${entry.id}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  legalNote={d.pestNote ? legal : undefined}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '病害虫・トラブル', href: '/trouble/aphids/' },
+    { label: d.title },
+  ]}
+>
+  <Content />
+  <aside class="legal-note" role="note">
+    <p>{legal}</p>
+    <p>
+      家庭で行われる木酢液・重曹水などの方法は、登録農薬ではありません。効果は保証されず、農薬として販売・使用することはできません。
+    </p>
+  </aside>
+  <p><a href="/howto/getting-started/">家庭菜園の始め方 完全ガイド</a></p>
+</ArticleLayout>

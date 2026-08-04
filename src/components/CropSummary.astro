@@ -1,0 +1,91 @@
+---
+interface Props {
+  difficulty: string;
+  spaceNeeded: string;
+  planterOk: boolean;
+  lang?: 'ja' | 'en';
+}
+const { difficulty, spaceNeeded, planterOk, lang = 'ja' } = Astro.props;
+const t =
+  lang === 'en'
+    ? {
+        difficulty: 'Difficulty',
+        space: 'Space',
+        planter: 'Container',
+        ok: 'Suitable for planters',
+        no: 'Best in-ground (large pots OK)',
+      }
+    : {
+        difficulty: '難易度',
+        space: '必要スペース',
+        planter: 'プランター',
+        ok: '栽培可',
+        no: '露地向き（大型鉢なら可）',
+      };
+---
+
+<ul class="summary" role="list">
+  <li>
+    <span class="icon" aria-hidden="true">◆</span>
+    <span>
+      <strong>{t.difficulty}</strong>
+      <span>{difficulty}</span>
+    </span>
+  </li>
+  <li>
+    <span class="icon" aria-hidden="true">▣</span>
+    <span>
+      <strong>{t.space}</strong>
+      <span>{spaceNeeded}</span>
+    </span>
+  </li>
+  <li>
+    <span class="icon" aria-hidden="true">▢</span>
+    <span>
+      <strong>{t.planter}</strong>
+      <span>{planterOk ? t.ok : t.no}</span>
+    </span>
+  </li>
+</ul>
+
+<style>
+  .summary {
+    list-style: none;
+    padding: 0;
+    margin: 1.5rem 0;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 42em;
+  }
+
+  @media (min-width: 600px) {
+    .summary {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    background: var(--color-accent-soft);
+    padding: 1rem;
+    margin: 0;
+  }
+
+  .icon {
+    color: var(--color-accent-dark);
+    font-weight: 700;
+    line-height: 1.9;
+  }
+
+  span span {
+    display: block;
+  }
+
+  strong {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--color-muted);
+  }
+</style>

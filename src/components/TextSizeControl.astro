@@ -1,0 +1,79 @@
+---
+interface Props {
+  lang?: 'ja' | 'en';
+}
+const { lang = 'ja' } = Astro.props;
+const label = lang === 'ja' ? '文字サイズ' : 'Text size';
+---
+
+<div class="text-size" role="group" aria-label={label}>
+  <span class="label" id="fs-label">{label}</span>
+  <button type="button" data-fs="1" aria-pressed="true" aria-describedby="fs-label">A</button>
+  <button type="button" data-fs="1.125" aria-pressed="false" aria-describedby="fs-label">A+</button>
+  <button type="button" data-fs="1.25" aria-pressed="false" aria-describedby="fs-label">A++</button>
+</div>
+
+<script>
+  function applyScale(scale: string) {
+    document.documentElement.style.setProperty('--fs-scale', scale);
+    try {
+      localStorage.setItem('gfa-fs-scale', scale);
+    } catch {}
+    document.querySelectorAll('.text-size button').forEach((btn) => {
+      const b = btn as HTMLButtonElement;
+      b.setAttribute('aria-pressed', String(b.dataset.fs === scale));
+    });
+    if (typeof window !== 'undefined' && (window as unknown as { gfaTrack?: Function }).gfaTrack) {
+      (window as unknown as { gfaTrack: Function }).gfaTrack('text_size_change', { scale });
+    }
+  }
+
+  document.querySelectorAll('.text-size button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const scale = (btn as HTMLButtonElement).dataset.fs || '1';
+      applyScale(scale);
+    });
+  });
+
+  try {
+    const saved = localStorage.getItem('gfa-fs-scale');
+    if (saved) applyScale(saved);
+  } catch {}
+</script>
+
+<style>
+  .text-size {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .label {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    margin-right: 0.25rem;
+  }
+
+  button {
+    min-width: 48px;
+    min-height: 48px;
+    border: 2px solid var(--color-border);
+    background: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    border-radius: 4px;
+    color: var(--color-ink);
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #fff;
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+</style>

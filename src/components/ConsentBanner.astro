@@ -1,0 +1,78 @@
+---
+import { FLAGS } from '../lib/site';
+
+interface Props {
+  lang?: 'ja' | 'en';
+}
+const { lang = 'ja' } = Astro.props;
+const enabled = FLAGS.CONSENT_BANNER_ENABLED;
+---
+
+{
+  enabled && (
+    <div class="consent" role="dialog" aria-labelledby="consent-title" data-consent>
+      <div class="consent-inner">
+        <p id="consent-title">
+          {lang === 'ja'
+            ? '当サイトではアクセス解析のためCookie等を使用する場合があります。詳細はプライバシーポリシーをご覧ください。'
+            : 'This site may use cookies for analytics. See our privacy policy for details.'}
+        </p>
+        <div class="consent-actions">
+          <button type="button" data-consent-accept class="btn btn-primary">
+            {lang === 'ja' ? '同意する' : 'Accept'}
+          </button>
+          <a href="/privacy/" class="btn btn-ghost">{lang === 'ja' ? '詳細' : 'Details'}</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+<style>
+  .consent {
+    /* Fixed height reserved to avoid CLS when enabled */
+    min-height: 120px;
+    position: sticky;
+    bottom: 0;
+    background: var(--color-ink);
+    color: #fff;
+    padding: 1rem;
+    z-index: 60;
+  }
+
+  .consent-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .consent p {
+    margin: 0;
+    max-width: 40em;
+    color: #fff;
+  }
+
+  .consent-actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .consent .btn-ghost {
+    color: #fff;
+    border-color: #fff;
+  }
+</style>
+
+<script>
+  document.querySelector('[data-consent-accept]')?.addEventListener('click', () => {
+    try {
+      localStorage.setItem('gfa-consent', '1');
+    } catch {}
+    document.querySelector('[data-consent]')?.remove();
+  });
+</script>

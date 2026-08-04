@@ -1,0 +1,71 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+
+const months = (await getCollection('calendar')).sort(
+  (a, b) => a.data.month - b.data.month,
+);
+
+const title = '家庭菜園 年間栽培カレンダー';
+const description =
+  '1月から12月まで、種まき・植え付け・収穫の目安を寒冷地・中間地・暖地別にまとめた年間カレンダーです。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/calendar/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: '栽培カレンダー', url: absoluteUrl('/calendar/') },
+    ]),
+  ]}
+>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: '栽培カレンダー' }]} />
+    <h1>年間栽培カレンダー</h1>
+    <p>
+      家庭菜園は「今なにをすべきか」が分かれ道です。月ごとのページでは、種まき・苗の植え付け・収穫・追肥や防寒などの作業を、寒冷地／中間地／暖地の違いに触れて整理しています。
+    </p>
+    <ol class="month-list">
+      {
+        months.map((m) => {
+          const pad = String(m.data.month).padStart(2, '0');
+          return (
+            <li>
+              <a href={`/calendar/${pad}/`}>
+                {m.data.month}月の家庭菜園｜種まき・植え付け・収穫
+              </a>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .month-list {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  .month-list a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0.5rem 0;
+    font-weight: 700;
+    text-decoration: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+</style>

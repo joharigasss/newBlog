@@ -1,0 +1,59 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { howToJsonLd } from '../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('howto');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/howto/${entry.id}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  faq={d.faq}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '栽培の基本', href: '/howto/getting-started/' },
+    { label: d.title },
+  ]}
+  extraJsonLd={[
+    howToJsonLd({
+      name: d.title,
+      description: d.description,
+      steps: [
+        { name: '準備', text: '必要な道具と材料をそろえます。' },
+        { name: '実践', text: '手順に沿って作業します。' },
+        { name: '確認', text: '仕上がりを確認し、次の管理につなげます。' },
+      ],
+    }),
+  ]}
+>
+  <Content />
+  {
+    d.faq?.length > 0 && (
+      <section>
+        <h2>よくある質問</h2>
+        {d.faq.map((f) => (
+          <>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </>
+        ))}
+      </section>
+    )
+  }
+  <p><a href="/howto/getting-started/">← 家庭菜園の始め方 完全ガイドへ戻る</a></p>
+</ArticleLayout>

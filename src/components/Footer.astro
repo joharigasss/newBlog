@@ -1,0 +1,102 @@
+---
+import { SITE } from '../lib/site';
+
+interface Props {
+  lang?: 'ja' | 'en';
+}
+const { lang = 'ja' } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <p class="footer-brand">
+      <strong>{SITE.name}</strong>
+      <span>{lang === 'ja' ? SITE.tagline : 'Practical home vegetable gardening'}</span>
+    </p>
+    {
+      lang === 'ja' ? (
+        <nav aria-label="フッターメニュー">
+          <ul>
+            <li><a href="/about/">このサイトについて</a></li>
+            <li><a href="/contact/">お問い合わせ</a></li>
+            <li><a href="/privacy/">プライバシーポリシー</a></li>
+            <li><a href="/disclaimer/">免責事項</a></li>
+            <li><a href="/yasai/">野菜図鑑</a></li>
+            <li><a href="/calendar/">栽培カレンダー</a></li>
+            <li><a href="/log/">栽培記録</a></li>
+            <li><a href="/rss.xml">RSS</a></li>
+          </ul>
+        </nav>
+      ) : (
+        <nav aria-label="Footer">
+          <ul>
+            <li><a href="/en/howto/getting-started/">Getting started</a></li>
+            <li><a href="/en/yasai/tomato/">Tomato</a></li>
+            <li><a href="/privacy/">Privacy (JA)</a></li>
+            <li><a href="/">日本語サイト</a></li>
+          </ul>
+        </nav>
+      )
+    }
+    <p class="copy">© {year} {SITE.name}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-top: 4rem;
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface-2);
+    padding: 2.5rem 1rem;
+  }
+
+  .footer-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+  }
+
+  .footer-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-brand strong {
+    font-size: 1.15rem;
+    color: var(--color-accent-dark);
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-width: none;
+  }
+
+  @media (min-width: 640px) {
+    ul {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.5rem;
+    }
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .copy {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    margin: 0;
+  }
+</style>

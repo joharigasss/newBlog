@@ -1,0 +1,54 @@
+---
+import { AUTHOR } from '../lib/site';
+
+interface Props {
+  datePublished: Date;
+  dateModified: Date;
+  lang?: 'ja' | 'en';
+}
+const { datePublished, dateModified, lang = 'ja' } = Astro.props;
+
+function fmt(d: Date, lang: string) {
+  if (lang === 'en') {
+    return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+  return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+}
+---
+
+<p class="byline">
+  <span>
+    {lang === 'ja' ? '執筆・監修：' : 'By '}
+    <a href="/about/">{lang === 'ja' ? AUTHOR.name : AUTHOR.nameEn}</a>
+  </span>
+  <span class="sep" aria-hidden="true">｜</span>
+  <span>
+    {lang === 'ja' ? '公開：' : 'Published: '}
+    <time datetime={datePublished.toISOString()}>{fmt(datePublished, lang)}</time>
+  </span>
+  <span class="sep" aria-hidden="true">｜</span>
+  <span>
+    {lang === 'ja' ? '最終更新：' : 'Updated: '}
+    <time datetime={dateModified.toISOString()}>{fmt(dateModified, lang)}</time>
+  </span>
+</p>
+
+<style>
+  .byline {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+    margin: 1rem 0 1.5rem;
+    max-width: none;
+  }
+
+  a {
+    font-weight: 700;
+  }
+
+  .sep {
+    color: var(--color-border);
+  }
+</style>

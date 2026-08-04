@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('tools');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/tools/${entry.id}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '道具・資材', href: '/tools/starter-kit/' },
+    { label: d.title },
+  ]}
+>
+  <Content />
+  <p><a href="/howto/getting-started/">家庭菜園の始め方 完全ガイド</a></p>
+</ArticleLayout>

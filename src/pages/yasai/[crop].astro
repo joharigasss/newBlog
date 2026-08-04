@@ -1,0 +1,114 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import ClimateCalendar from '../../components/ClimateCalendar.astro';
+import CropSummary from '../../components/CropSummary.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { howToJsonLd } from '../../lib/jsonld';
+import { HOWTO_LABELS, TROUBLE_LABELS } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  const crops = await getCollection('yasai');
+  return crops.map((entry) => ({
+    params: { crop: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+
+const howtoSteps = [
+  { name: '土作りと元肥', text: '植え付け2週間前までに堆肥と元肥をすき込み、pHを整えます。' },
+  { name: '植え付け', text: '気候区分に合わせた適期に、株間を守って植え付けます。' },
+  { name: '追肥と管理', text: '生育段階に合わせて追肥し、整枝・誘引を行います。' },
+  { name: '収穫', text: '適期を逃さず収穫し、保存方法に従って保管します。' },
+];
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/yasai/${entry.id}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  faq={d.faq}
+  ogImage={d.heroImage}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '野菜図鑑', href: '/yasai/' },
+    { label: d.cropName },
+  ]}
+  extraJsonLd={[
+    howToJsonLd({
+      name: d.title,
+      description: d.description,
+      steps: howtoSteps,
+    }),
+  ]}
+>
+  <ClimateCalendar sow={d.sow} plant={d.plant} harvest={d.harvest} />
+  <CropSummary difficulty={d.difficulty} spaceNeeded={d.spaceNeeded} planterOk={d.planterOk} />
+  <AdSlot position="intro" />
+  <Content />
+  <AdSlot position="mid" />
+
+  {
+    d.faq.length > 0 && (
+      <section class="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">よくある質問</h2>
+        <AdSlot position="faq" />
+        {d.faq.map((f) => (
+          <div class="faq-item">
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <nav class="internal" aria-label="関連記事">
+    <h2>関連ガイド</h2>
+    <ul class="related-links">
+      {d.howtoLinks.map((slug) => (
+        <li>
+          <a href={`/howto/${slug}/`}>{HOWTO_LABELS[slug] ?? slug}</a>
+        </li>
+      ))}
+      {d.troubleLinks.map((slug) => (
+        <li>
+          <a href={`/trouble/${slug}/`}>{TROUBLE_LABELS[slug] ?? slug}</a>
+        </li>
+      ))}
+      {d.calendarMonths.map((m) => (
+        <li>
+          <a href={`/calendar/${m}/`}>{Number(m)}月の栽培カレンダー</a>
+        </li>
+      ))}
+      {d.logEntries.map((slug) => (
+        <li>
+          <a href={`/log/${slug}/`}>栽培記録：{slug}</a>
+        </li>
+      ))}
+      <li>
+        <a href="/howto/getting-started/">家庭菜園の始め方 完全ガイド</a>
+      </li>
+    </ul>
+  </nav>
+</ArticleLayout>
+
+<style>
+  .faq-item {
+    margin-bottom: 1.5rem;
+  }
+  .faq-item h3 {
+    border: none;
+    margin-bottom: 0.5rem;
+  }
+  .internal {
+    margin-top: 2.5rem;
+  }
+</style>

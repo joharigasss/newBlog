@@ -1,0 +1,63 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import ClimateCalendar from '../../../components/ClimateCalendar.astro';
+import CropSummary from '../../../components/CropSummary.astro';
+import { howToJsonLd } from '../../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const crops = await getCollection('enYasai');
+  return crops.map((entry) => ({
+    params: { crop: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/en/yasai/${entry.id}/`}
+  lang="en"
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  faq={d.faq}
+  breadcrumbs={[
+    { label: 'Home', href: '/en/' },
+    { label: d.cropName },
+  ]}
+  extraJsonLd={[
+    howToJsonLd({
+      name: d.title,
+      description: d.description,
+      steps: [
+        { name: 'Soil preparation', text: 'Prepare soil and base fertilizer before planting.' },
+        { name: 'Planting', text: 'Transplant at the right time for your climate zone.' },
+        { name: 'Care and harvest', text: 'Water, fertilize, and harvest at peak quality.' },
+      ],
+    }),
+  ]}
+>
+  <ClimateCalendar lang="en" sow={d.sow} plant={d.plant} harvest={d.harvest} />
+  <CropSummary lang="en" difficulty={d.difficulty} spaceNeeded={d.spaceNeeded} planterOk={d.planterOk} />
+  <Content />
+  {
+    d.faq.length > 0 && (
+      <section>
+        <h2>FAQ</h2>
+        {d.faq.map((f) => (
+          <>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </>
+        ))}
+      </section>
+    )
+  }
+  <p><a href="/en/howto/getting-started/">← Getting started with Japanese home gardening</a></p>
+</ArticleLayout>

@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE, AUTHOR, absoluteUrl } from '../../lib/site';
+import { websiteJsonLd, breadcrumbJsonLd } from '../../lib/jsonld';
+
+const title = 'Growing Japanese Vegetables at Home';
+const description =
+  'Practical guides to growing Japanese vegetables in home gardens and containers—timing by cold, mid, and warm climate zones.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  lang="en"
+  canonicalPath="/en/"
+  jsonLd={[
+    websiteJsonLd(SITE.url, SITE.name, description),
+    breadcrumbJsonLd([{ name: 'Home', url: absoluteUrl('/en/') }]),
+  ]}
+>
+  <div class="page">
+    <p class="brand">{SITE.name}</p>
+    <h1>Growing Japanese vegetables at home</h1>
+    <p>
+      These English pages focus on vegetables and techniques that Western gardeners often seek when growing Japanese crops—daikon, komatsuna, negi, and container methods suited to smaller spaces. Timing is always broken out for cold, mid, and warm zones (with Japan’s {AUTHOR.climateZone} practice as our home reference).
+    </p>
+    <ul class="links">
+      <li><a href="/en/howto/getting-started/">Getting started</a></li>
+      <li><a href="/en/howto/soil-preparation/">Soil preparation</a></li>
+      <li><a href="/en/howto/container-gardening/">Container gardening</a></li>
+      <li><a href="/en/howto/crop-rotation/">Crop rotation</a></li>
+      <li><a href="/en/yasai/tomato/">Tomato</a></li>
+      <li><a href="/en/yasai/daikon/">Daikon</a></li>
+      <li><a href="/en/yasai/komatsuna/">Komatsuna</a></li>
+      <li><a href="/en/yasai/negi/">Negi (Japanese long onion)</a></li>
+      <li><a href="/">日本語サイトへ</a></li>
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+  }
+  .brand {
+    font-size: clamp(1.75rem, 5vw, 2.5rem);
+    font-weight: 700;
+    color: var(--color-accent-dark);
+    margin: 0 0 0.75rem;
+  }
+  .links {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-weight: 700;
+  }
+</style>

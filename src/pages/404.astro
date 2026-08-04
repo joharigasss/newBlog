@@ -1,0 +1,35 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="ページが見つかりません"
+  description="お探しのページは移動または削除された可能性があります。"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <div class="page">
+    <h1>ページが見つかりません（404）</h1>
+    <p>URLが変わったか、削除された可能性があります。以下から探し直してください。</p>
+    <ul>
+      <li><a href="/">ホーム</a></li>
+      <li><a href="/yasai/">野菜図鑑</a></li>
+      <li><a href="/calendar/">栽培カレンダー</a></li>
+      <li><a href="/howto/getting-started/">家庭菜園の始め方</a></li>
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+  }
+  a {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    font-weight: 700;
+  }
+</style>

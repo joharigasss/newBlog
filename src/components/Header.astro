@@ -1,0 +1,196 @@
+---
+import { SITE, JA_TO_EN, EN_EQUIVALENTS } from '../lib/site';
+import TextSizeControl from './TextSizeControl.astro';
+
+interface Props {
+  lang: 'ja' | 'en';
+  currentPath: string;
+}
+
+const { lang, currentPath } = Astro.props;
+
+const enHref = lang === 'ja' ? JA_TO_EN[currentPath] : undefined;
+const jaHref = lang === 'en' ? EN_EQUIVALENTS[currentPath] : undefined;
+const showSwitcher =
+  currentPath === '/' ||
+  currentPath === '/en/' ||
+  Boolean(enHref) ||
+  Boolean(jaHref);
+
+const navJa = [
+  { href: '/yasai/', label: '野菜図鑑' },
+  { href: '/calendar/', label: '栽培カレンダー' },
+  { href: '/howto/getting-started/', label: '始め方' },
+  { href: '/log/', label: '栽培記録' },
+  { href: '/about/', label: 'このサイトについて' },
+];
+
+const navEn = [
+  { href: '/en/', label: 'Home' },
+  { href: '/en/howto/getting-started/', label: 'Getting started' },
+  { href: '/en/yasai/tomato/', label: 'Tomato' },
+  { href: '/about/', label: 'About (JA)' },
+];
+
+const nav = lang === 'ja' ? navJa : navEn;
+const homeHref = lang === 'ja' ? '/' : '/en/';
+---
+
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href={homeHref}>
+      <span class="brand-name">{SITE.name}</span>
+      <span class="brand-tag">{lang === 'ja' ? SITE.tagline : 'Home vegetable gardening'}</span>
+    </a>
+
+    <div class="header-tools">
+      <TextSizeControl lang={lang} />
+      {
+        showSwitcher && (
+          <nav class="lang-switch" aria-label={lang === 'ja' ? '言語切り替え' : 'Language switcher'}>
+            <a
+              href={lang === 'ja' ? currentPath : jaHref || '/'}
+              aria-current={lang === 'ja' ? 'true' : undefined}
+              lang="ja"
+            >
+              日本語
+            </a>
+            <span class="lang-sep" aria-hidden="true">/</span>
+            <a
+              href={lang === 'en' ? currentPath : enHref || '/en/'}
+              aria-current={lang === 'en' ? 'true' : undefined}
+              lang="en"
+            >
+              EN
+            </a>
+          </nav>
+        )
+      }
+    </div>
+  </div>
+
+  <nav class="main-nav" aria-label={lang === 'ja' ? 'メインメニュー' : 'Main menu'}>
+    <ul>
+      {
+        nav.map((item) => (
+          <li>
+            <a href={item.href} class:list={[{ active: currentPath.startsWith(item.href) && item.href !== '/' }]}>
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    background: rgba(247, 245, 240, 0.92);
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(8px);
+  }
+
+  .header-inner {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0.75rem 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .brand {
+    text-decoration: none;
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    min-height: 48px;
+    justify-content: center;
+  }
+
+  .brand-name {
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent-dark);
+  }
+
+  .brand-tag {
+    font-size: 0.875rem;
+    color: var(--color-muted);
+  }
+
+  .header-tools {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .lang-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .lang-switch a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 0 0.75rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--color-muted);
+  }
+
+  .lang-switch a[aria-current='true'] {
+    color: var(--color-accent-dark);
+    border-bottom: 3px solid var(--color-accent);
+  }
+
+  .lang-sep {
+    color: var(--color-border);
+  }
+
+  .main-nav {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 0 1rem 0.5rem;
+    overflow-x: auto;
+  }
+
+  .main-nav ul {
+    list-style: none;
+    display: flex;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+
+  .main-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 0.85rem;
+    text-decoration: none;
+    font-weight: 700;
+    color: var(--color-ink-soft);
+    white-space: nowrap;
+  }
+
+  .main-nav a:hover,
+  .main-nav a.active {
+    color: var(--color-accent-dark);
+    background: var(--color-accent-soft);
+  }
+</style>

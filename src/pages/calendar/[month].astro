@@ -1,0 +1,47 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('calendar');
+  return entries.map((entry) => {
+    const month = String(entry.data.month).padStart(2, '0');
+    return {
+      params: { month },
+      props: { entry, month },
+    };
+  });
+}
+
+const { entry, month } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/calendar/${month}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '栽培カレンダー', href: '/calendar/' },
+    { label: `${d.month}月` },
+  ]}
+>
+  <Content />
+  <nav aria-label="関連野菜">
+    <h2>今月の関連ガイド</h2>
+    <ul class="related-links">
+      {[...new Set([...d.sowCrops, ...d.plantCrops, ...d.harvestCrops])].map((slug) => (
+        <li>
+          <a href={`/yasai/${slug}/`}>{slug}の育て方</a>
+        </li>
+      ))}
+      <li>
+        <a href="/howto/getting-started/">家庭菜園の始め方 完全ガイド</a>
+      </li>
+    </ul>
+  </nav>
+</ArticleLayout>

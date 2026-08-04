@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl, SITE } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+
+const title = '免責事項';
+const description = '栽培結果の個人差、農薬・種苗に関する法令遵守、アフィリエイト表示についての免責事項です。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/disclaimer/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: '免責事項', url: absoluteUrl('/disclaimer/') },
+    ]),
+  ]}
+>
+  <article class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: '免責事項' }]} />
+    <h1>免責事項</h1>
+    <p>最終更新日：2026年8月4日</p>
+
+    <h2>栽培結果について</h2>
+    <p>
+      当サイトの情報は、一般的な家庭菜園の参考情報です。天候・土壌・品種・管理の違いにより結果は異なります。損害が生じても{SITE.name}は責任を負いません。
+    </p>
+
+    <h2>農薬・資材の利用</h2>
+    <p>
+      農薬を使用する場合は、必ず製品ラベルの適用作物・希釈倍率・使用回数・使用時期を確認し、登録内容に従ってください。当サイトは特定の農薬製品を作物に結び付けて推奨しません。
+    </p>
+
+    <h2>種苗法</h2>
+    <p>
+      登録品種の増殖には制限があります。種子袋の表示を確認し、登録品種の採種や挿し木による増殖は行わないでください。
+    </p>
+
+    <h2>健康に関する表現</h2>
+    <p>
+      当サイトは野菜の栽培方法を扱う媒体であり、疾病の治療・予防・改善を目的とした情報提供は行いません。
+    </p>
+
+    <h2>アフィリエイト・広告</h2>
+    <p>
+      商品リンクにはアフィリエイトが含まれる場合があります。該当ページには「PR」等を表示します。掲載情報は執筆時点のものです。
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+</style>

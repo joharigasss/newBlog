@@ -1,0 +1,100 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Byline from '../../components/Byline.astro';
+import { AUTHOR, SITE, absoluteUrl } from '../../lib/site';
+import { personJsonLd, breadcrumbJsonLd, articleJsonLd } from '../../lib/jsonld';
+
+const title = 'このサイトについて｜村瀬雅宣と栽培環境';
+const description = `${AUTHOR.name}（${AUTHOR.nameEn}）。${AUTHOR.region}（${AUTHOR.climateZone}）で家庭菜園歴${AUTHOR.yearsExperience}年以上。庭の菜園とプランターでの栽培環境と、サイトの方針を紹介します。`;
+const published = new Date('2026-03-01');
+const modified = new Date('2026-08-04');
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/about/"
+  datePublished={published}
+  dateModified={modified}
+  jsonLd={[
+    personJsonLd(AUTHOR, SITE.url),
+    articleJsonLd({
+      title,
+      description,
+      url: absoluteUrl('/about/'),
+      datePublished: published.toISOString(),
+      dateModified: modified.toISOString(),
+      authorName: AUTHOR.name,
+      authorUrl: absoluteUrl(AUTHOR.url),
+      publisherName: SITE.name,
+      siteUrl: SITE.url,
+      image: absoluteUrl('/images/garden/garden-overview.jpg'),
+    }),
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: 'このサイトについて', url: absoluteUrl('/about/') },
+    ]),
+  ]}
+>
+  <article class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: 'このサイトについて' }]} />
+    <h1>このサイトについて</h1>
+    <Byline datePublished={published} dateModified={modified} />
+
+    <p>
+      {SITE.name}は、家庭で野菜を育てる人向けの実践ガイドです。著者は<strong>{AUTHOR.name}</strong>（{AUTHOR.nameEn}）。{AUTHOR.region}（気候区分：{AUTHOR.climateZone}）で、栽培歴は{AUTHOR.yearsExperience}年以上になります。精密な住所は公開しません。
+    </p>
+
+    <h2>栽培環境</h2>
+    <ul>
+      <li><strong>地域・気候区分：</strong>{AUTHOR.region}／{AUTHOR.climateZone}</li>
+      <li><strong>栽培規模：</strong>{AUTHOR.setup}</li>
+      <li><strong>日照：</strong>{AUTHOR.sunlight}</li>
+      <li><strong>土質：</strong>{AUTHOR.soil}</li>
+    </ul>
+
+    <figure>
+      <img
+        src="/images/garden/garden-overview.jpg"
+        alt="当菜園の全景。畝とプランターが見える家庭菜園"
+        width="1600"
+        height="1067"
+        loading="lazy"
+      />
+      <figcaption>家庭菜園のイメージ（公開用。実菜園の追加写真は随時更新します）</figcaption>
+    </figure>
+
+    <h2>書き方の方針</h2>
+    <p>
+      種まきや植え付けの時期は、必ず<strong>寒冷地／中間地／暖地</strong>に分けて書きます。「4月に植え付け」だけの案内は、地域差が大きい日本では不十分だと考えるためです。
+    </p>
+    <p>
+      栽培記録に載せる観察は、実際のメモと写真に基づきます。メモがまだない項目は「記入待ち」と明示し、体験談を作りません。
+    </p>
+
+    <h2>収益について</h2>
+    <p>
+      将来的に楽天アフィリエイト・Amazonアソシエイトおよびディスプレイ広告を掲載する予定です。該当ページには冒頭で「PR」表示を出します。詳細は<a href="/privacy/">プライバシーポリシー</a>と<a href="/disclaimer/">免責事項</a>をご覧ください。
+    </p>
+
+    <h2>お問い合わせ</h2>
+    <p><a href="/contact/">お問い合わせページ</a>へどうぞ。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  figure {
+    margin: 1.5rem 0;
+  }
+  figcaption {
+    font-size: 0.95rem;
+    color: var(--color-muted);
+    margin-top: 0.5rem;
+  }
+</style>

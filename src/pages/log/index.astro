@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl, AUTHOR } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+
+const logs = (await getCollection('log')).sort(
+  (a, b) => b.data.datePublished.valueOf() - a.data.datePublished.valueOf(),
+);
+
+function pathFor(entry) {
+  const d = entry.data.datePublished;
+  const yyyy = String(d.getFullYear());
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const slug = entry.id.split('/').pop();
+  return `/log/${yyyy}/${mm}/${slug}/`;
+}
+---
+
+<BaseLayout
+  title="栽培記録｜家庭菜園の実践ログ"
+  description={`${AUTHOR.region}（${AUTHOR.climateZone}）の家庭菜園で、実際に行った作業と観察を日付順に記録しています。`}
+  canonicalPath="/log/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: '栽培記録', url: absoluteUrl('/log/') },
+    ]),
+  ]}
+>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: '栽培記録' }]} />
+    <h1>栽培記録</h1>
+    <p>
+      失敗も含めて、その日にやったことと見えたことを残しています。ガイド記事の一般論と、現場の記録を行き来できるように、各エントリーから野菜図鑑へリンクしています。
+    </p>
+    <ul class="log-list">
+      {
+        logs.map((l) => (
+          <li>
+            <a href={pathFor(l)}>
+              <time datetime={l.data.datePublished.toISOString()}>
+                {l.data.datePublished.getFullYear()}年
+                {l.data.datePublished.getMonth() + 1}月
+                {l.data.datePublished.getDate()}日
+              </time>
+              <span class="t">{l.data.title}</span>
+              {l.data.placeholder && <span class="ph">記入待ち</span>}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .log-list {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  .log-list a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 48px;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--color-border);
+    text-decoration: none;
+    font-weight: 700;
+  }
+  time {
+    font-weight: 400;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+  .ph {
+    color: var(--color-warn);
+    font-size: 0.9rem;
+  }
+</style>

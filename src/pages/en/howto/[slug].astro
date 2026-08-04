@@ -1,0 +1,58 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import { howToJsonLd } from '../../../lib/jsonld';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('enHowto');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/en/howto/${entry.id}/`}
+  lang="en"
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  faq={d.faq}
+  breadcrumbs={[
+    { label: 'Home', href: '/en/' },
+    { label: d.title },
+  ]}
+  extraJsonLd={[
+    howToJsonLd({
+      name: d.title,
+      description: d.description,
+      steps: [
+        { name: 'Prepare', text: 'Gather tools and materials.' },
+        { name: 'Practice', text: 'Follow the steps for Japanese-style home gardening.' },
+        { name: 'Review', text: 'Adjust for your climate zone and container size.' },
+      ],
+    }),
+  ]}
+>
+  <Content />
+  {
+    d.faq?.length > 0 && (
+      <section>
+        <h2>FAQ</h2>
+        {d.faq.map((f) => (
+          <>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </>
+        ))}
+      </section>
+    )
+  }
+</ArticleLayout>

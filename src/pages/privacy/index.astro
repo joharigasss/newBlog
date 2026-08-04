@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl, SITE } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+
+const title = 'プライバシーポリシー';
+const description =
+  'Cookie、アクセス解析、アフィリエイト、外部送信される利用者情報について定めたプライバシーポリシーです。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/privacy/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: 'プライバシーポリシー', url: absoluteUrl('/privacy/') },
+    ]),
+  ]}
+>
+  <article class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: 'プライバシーポリシー' }]} />
+    <h1>プライバシーポリシー</h1>
+    <p>最終更新日：2026年8月4日</p>
+
+    <p>
+      {SITE.name}（以下「当サイト」）は、利用者のプライバシーを尊重します。本ページは、電気通信事業法に基づく外部送信規律への対応を含みます。
+    </p>
+
+    <h2>収集する情報</h2>
+    <p>
+      当サイトは現時点で会員登録機能を持ちません。お問い合わせをいただく場合、送信内容に含まれる氏名・メールアドレス等を、返信目的でのみ利用します。
+    </p>
+
+    <h2>Cookie・アクセス解析（外部送信）</h2>
+    <p>
+      アクセス解析を有効にした場合、次の情報が解析事業者のサーバーへ送信されます。無効時は送信しません（設定フラグで制御）。
+    </p>
+    <ul>
+      <li><strong>送信先：</strong>Google LLC（Google Analytics 等を導入する場合）</li>
+      <li><strong>送信される情報の例：</strong>ページURL、リファラ、ブラウザ種別、おおまかな地域（IPから推定）、端末情報、Cookie識別子、UTMパラメータ</li>
+      <li><strong>目的：</strong>閲覧状況の把握、コンテンツ改善</li>
+    </ul>
+
+    <h2>アフィリエイトプログラム</h2>
+    <p>
+      当サイトは楽天アフィリエイトおよびAmazonアソシエイト等に参加する場合があります。商品リンク経由で購入があると、紹介料が発生することがあります。クリック時にプログラム側へCookie等が付与されることがあります。該当ページには「PR」または「広告」と表示します。
+    </p>
+    <ul>
+      <li><strong>送信先の例：</strong>楽天グループ株式会社、Amazon.com 関連サービス</li>
+      <li><strong>送信情報の例：</strong>クリック識別、参照元、Cookie</li>
+    </ul>
+
+    <h2>広告</h2>
+    <p>
+      ディスプレイ広告を掲載する場合、広告配信事業者がCookie等を用いて興味関心に基づく広告を表示することがあります。有効化時は本ページと同意バナーで改めて告知します。
+    </p>
+
+    <h2>第三者への提供</h2>
+    <p>
+      法令に基づく場合を除き、個人を特定できる情報を本人の同意なく第三者に販売・提供しません。解析・広告・アフィリエイトのための外部送信は、上記のとおりです。
+    </p>
+
+    <h2>お問い合わせ</h2>
+    <p>本ポリシーに関するお問い合わせは<a href="/contact/">お問い合わせページ</a>へご連絡ください。</p>
+  </article>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+</style>
