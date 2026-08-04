@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+
+# Optional: block AI crawlers (disabled by default — being cited currently outweighs scraping)
+# User-agent: GPTBot
+# Disallow: /
+# User-agent: Google-Extended
+# Disallow: /
+# User-agent: CCBot
+# Disallow: /
+
+Sitemap: https://gardeningforall.netlify.app/sitemap.xml
