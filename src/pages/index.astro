@@ -9,7 +9,12 @@ import {
 } from '../lib/jsonld';
 import { getCollection } from 'astro:content';
 
-const crops = (await getCollection('yasai')).slice(0, 8);
+const crops = (await getCollection('yasai')).sort((a, b) =>
+  a.data.cropName.localeCompare(b.data.cropName, 'ja'),
+);
+const cropPreview = crops.slice(0, 12);
+const saibaiEntries = await getCollection('saibai');
+const saibaiPreview = saibaiEntries.slice(0, 8);
 const title = '家庭菜園の手引き';
 const description = SITE.description;
 ---
@@ -35,6 +40,7 @@ const description = SITE.description;
       <div class="cta">
         <a class="btn btn-primary" href="/howto/getting-started/">家庭菜園の始め方</a>
         <a class="btn btn-ghost" href="/yasai/">野菜図鑑を見る</a>
+        <a class="btn btn-ghost" href="/saibai/">栽培の種類</a>
       </div>
     </div>
     <div class="hero-visual">
@@ -66,19 +72,37 @@ const description = SITE.description;
 
   <section class="block">
     <h2>野菜図鑑（育て方ガイド）</h2>
-    <p>気候区分別の栽培カレンダー付き。失敗しやすいポイントも具体的に書いています。</p>
+    <p>
+      現在{crops.length}作物を掲載。気候区分別の栽培カレンダー付きで、失敗しやすいポイントも具体的に書いています。
+    </p>
     <ul class="link-list">
       {
-        crops.map((c) => (
+        cropPreview.map((c) => (
           <li>
             <a href={`/yasai/${c.id}/`}>{c.data.cropName}の育て方</a>
           </li>
         ))
       }
-      <li><a href="/yasai/">すべての野菜を見る</a></li>
+      <li><a href="/yasai/">すべての野菜を見る（{crops.length}件）</a></li>
     </ul>
   </section>
 
+  <section class="block">
+    <h2>栽培の種類（方式別ガイド）</h2>
+    <p>
+      地植え、プランター、市民農園、トンネル、袋栽培など、方式ごとに準備・管理ページを分けています（全{saibaiEntries.length}本）。
+    </p>
+    <ul class="link-list">
+      {
+        saibaiPreview.map((s) => (
+          <li>
+            <a href={`/saibai/${s.id}/`}>{s.data.title}</a>
+          </li>
+        ))
+      }
+      <li><a href="/saibai/">栽培の種類一覧へ</a></li>
+    </ul>
+  </section>
   <section class="block">
     <h2>今月の作業を確認する</h2>
     <p>「今なにをまくか・植えるか」は月別カレンダーが最短です。</p>

@@ -1,0 +1,78 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import { absoluteUrl } from '../../lib/site';
+import { breadcrumbJsonLd } from '../../lib/jsonld';
+import { SAIBAI_LABELS } from '../../lib/labels';
+
+const entries = await getCollection('saibai');
+const clusters = [...new Set(entries.map((e) => e.data.methodCluster))].sort();
+
+const byCluster = Object.fromEntries(
+  clusters.map((c) => [
+    c,
+    entries
+      .filter((e) => e.data.methodCluster === c)
+      .sort((a, b) => a.id.localeCompare(b.id, 'ja')),
+  ]),
+);
+
+const title = '栽培の種類｜地植え・プランター・市民農園など';
+const description =
+  '地植え、プランター、市民農園、レイズドベッド、トンネル、袋栽培など、家庭菜園の栽培スタイル別に詳しいガイドをまとめています。';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/saibai/"
+  jsonLd={[
+    breadcrumbJsonLd([
+      { name: 'ホーム', url: absoluteUrl('/') },
+      { name: '栽培の種類', url: absoluteUrl('/saibai/') },
+    ]),
+  ]}
+>
+  <div class="page">
+    <Breadcrumbs items={[{ label: 'ホーム', href: '/' }, { label: '栽培の種類' }]} />
+    <h1>栽培の種類</h1>
+    <p>
+      家庭菜園は「なにを育てるか」と同じくらい、「どの場所・どの方式で育てるか」で難易度が変わります。ここでは方式ごとに概要・準備・管理のページを分け、寒冷地／中間地／暖地の違いにも触れています。
+    </p>
+    {
+      clusters.map((c) => (
+        <section>
+          <h2>{SAIBAI_LABELS[c] ?? c}</h2>
+          <ul class="list">
+            {byCluster[c].map((e) => (
+              <li>
+                <a href={`/saibai/${e.id}/`}>{e.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 48rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    max-width: none;
+  }
+  .list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

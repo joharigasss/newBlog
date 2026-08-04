@@ -1,0 +1,86 @@
+---
+import { getCollection, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { CROP_LABELS, SAIBAI_LABELS } from '../../lib/labels';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('saibai');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const d = entry.data;
+const cluster = d.methodCluster;
+const siblings = (await getCollection('saibai'))
+  .filter((e) => e.data.methodCluster === cluster && e.id !== entry.id)
+  .sort((a, b) => a.id.localeCompare(b.id, 'ja'));
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  canonicalPath={`/saibai/${entry.id}/`}
+  datePublished={d.datePublished}
+  dateModified={d.dateModified}
+  pr={d.pr}
+  faq={d.faq}
+  breadcrumbs={[
+    { label: 'ホーム', href: '/' },
+    { label: '栽培の種類', href: '/saibai/' },
+    { label: SAIBAI_LABELS[cluster] ?? d.methodName },
+    { label: d.title },
+  ]}
+>
+  <p>
+    <strong>栽培タイプ：</strong>{d.methodName}
+    {d.difficulty && <> ／ <strong>難易度：</strong>{d.difficulty}</>}
+    {d.spaceNeeded && <> ／ <strong>目安スペース：</strong>{d.spaceNeeded}</>}
+  </p>
+  <Content />
+  {
+    d.faq?.length > 0 && (
+      <section>
+        <h2>よくある質問</h2>
+        {d.faq.map((f) => (
+          <>
+            <h3>{f.question}</h3>
+            <p>{f.answer}</p>
+          </>
+        ))}
+      </section>
+    )
+  }
+  {
+    siblings.length > 0 && (
+      <nav aria-label="同シリーズの記事">
+        <h2>同じ栽培タイプの関連ページ</h2>
+        <ul class="related-links">
+          {siblings.map((s) => (
+            <li>
+              <a href={`/saibai/${s.id}/`}>{s.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+  {
+    d.relatedCrops?.length > 0 && (
+      <nav aria-label="関連野菜">
+        <h2>この栽培向きの野菜</h2>
+        <ul class="related-links">
+          {d.relatedCrops.map((slug) => (
+            <li>
+              <a href={`/yasai/${slug}/`}>{CROP_LABELS[slug] ?? slug}の育て方</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )
+  }
+  <p><a href="/saibai/">← 栽培の種類一覧へ</a></p>
+</ArticleLayout>

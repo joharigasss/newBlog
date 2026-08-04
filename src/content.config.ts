@@ -133,6 +133,22 @@ const enHowto = defineCollection({
   }),
 });
 
+const saibai = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/ja/saibai' }),
+  schema: z.object({
+    ...baseArticle,
+    methodName: z.string(),
+    methodCluster: z.string(),
+    difficulty: z.enum(['易しい', '普通', 'やや難しい', '難しい']).optional(),
+    spaceNeeded: z.string().optional(),
+    faq: z
+      .array(z.object({ question: z.string(), answer: z.string() }))
+      .default([]),
+    relatedCrops: z.array(z.string()).default([]),
+    relatedSaibai: z.array(z.string()).default([]),
+  }),
+});
+
 export const collections = {
   yasai,
   howto,
@@ -141,6 +157,7 @@ export const collections = {
   calendar,
   log,
   pages,
+  saibai,
   enYasai,
   enHowto,
 };

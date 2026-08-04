@@ -18,6 +18,27 @@ export const CROP_LABELS: Record<string, string> = {
   komatsuna: 'コマツナ',
   negi: 'ネギ',
   ninniku: 'ニンニク',
+  retasu: 'レタス',
+  shiso: 'シソ',
+  kabocha: 'カボチャ',
+  toumorokoshi: 'トウモロコシ',
+  ichigo: 'イチゴ',
+  zukkini: 'ズッキーニ',
+  mizuna: 'ミズナ',
+  shungiku: 'シュンギク',
+  ingen: 'インゲン',
+  hatsukadaikon: 'ハツカダイコン',
+};
+
+export const SAIBAI_LABELS: Record<string, string> = {
+  planter: 'プランター栽培',
+  chiue: '地植え・畝栽培',
+  'shimin-noen': '市民農園',
+  'raised-bed': 'レイズドベッド・高畝',
+  tunnel: 'トンネル・不織布栽培',
+  fukuro: '袋栽培',
+  house: '小型ビニールハウス',
+  balcony: 'ベランダ菜園',
 };
 
 export const HOWTO_LABELS: Record<string, string> = {
